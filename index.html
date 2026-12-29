@@ -71,7 +71,7 @@
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
@@ -282,36 +282,113 @@
       gap: 16px;
       align-items: start;
     }
+    .brush-card {
+      position: sticky;
+      top: 8px;
+      align-self: start;
+      max-height: calc(100vh - 16px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     @media (max-width: 1024px) {
-      .daily-layout, .grid-4, .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4, .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 720px) {
-      .daily-layout, .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+      .daily-layout {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 8px;
+        align-items: start;
+      }
+      .daily-layout > div > .card,
+      .brush-card {
+        padding: 10px;
+      }
+      .brush-card .card-header { margin-bottom: 8px; gap: 6px; }
+      .brush-card .card-title { font-size: 13px; }
+      .brush-card .card-sub { display: none; }
     }
 
     /* TAB 1: DAILY */
     .date-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .date-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .daily-date-heading-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .daily-date-heading {
+      margin: 0;
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+    @media (max-width: 720px) {
+      .daily-date-heading { font-size: 1.4rem; }
+    }
+    .missing-hours-alert {
+      background: var(--warn-soft);
+      border: 1.5px solid rgba(217, 119, 6, 0.45);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .missing-hours-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--warn);
+      margin-bottom: 8px;
+    }
+    .missing-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .missing-pill {
+      border: 1px solid rgba(217, 119, 6, 0.4);
+      background: var(--surface);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .missing-pill:hover {
+      border-color: var(--warn);
+      background: var(--surface-2);
+    }
     .hour-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
       user-select: none;
+      -webkit-user-select: none;
       touch-action: none;
     }
-    @media (max-width: 640px) { .hour-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .hour-cell {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px;
+      padding: 8px 9px;
       min-height: 58px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       cursor: pointer;
-      transition: transform 0.08s, box-shadow 0.12s;
       background: var(--surface-2);
+      transition: transform 0.1s, box-shadow 0.1s;
+      min-width: 0;
     }
     .hour-cell:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
     .hour-time { font-size: 11px; font-weight: 800; opacity: 0.85; font-family: var(--font-mono); }
@@ -336,7 +413,6 @@
       overflow-y: auto;
       padding-right: 2px;
     }
-    @media (max-width: 500px) { .brush-grid { grid-template-columns: 1fr; } }
     .brush-item {
       border: 2px solid transparent;
       border-radius: 9px;
@@ -364,6 +440,16 @@
       border: 1px solid rgba(0,0,0,0.12);
     }
     .brush-name { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 720px) {
+      .brush-grid { grid-template-columns: 1fr; max-height: none; gap: 5px; }
+      .brush-item { padding: 5px 6px; gap: 5px; }
+      .brush-swatch { width: 20px; height: 20px; font-size: 10px; border-radius: 5px; }
+      .brush-name { font-size: 11px; }
+      .hour-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+      .hour-cell { padding: 6px; min-height: 50px; }
+      .hour-time { font-size: 10px; }
+      .hour-label { font-size: 10px; }
+    }
 
     .mood-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
     @media (max-width: 560px) { .mood-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -373,11 +459,27 @@
       padding: 8px 6px;
       text-align: center;
       font-weight: 800;
-      opacity: 0.78;
-      transition: transform 0.1s;
+      opacity: 0.92;
+      transition: transform 0.12s, opacity 0.15s, background 0.15s, filter 0.15s;
     }
     .mood-btn:hover { opacity: 1; transform: translateY(-1px); }
-    .mood-btn.active { opacity: 1; border-color: var(--text); box-shadow: 0 0 0 2px var(--accent-soft); transform: scale(1.03); }
+    .mood-btn.active { opacity: 1; border-color: var(--text); box-shadow: 0 0 0 2px var(--accent-soft); transform: scale(1.04); }
+    .mood-btn.mood-dimmed {
+      background: #d1d5db !important;
+      color: #6b7280 !important;
+      border-color: #cbd5e1 !important;
+      opacity: 0.6;
+      filter: grayscale(0.4);
+    }
+    html[data-theme="dark"] .mood-btn.mood-dimmed {
+      background: #374151 !important;
+      color: #9ca3af !important;
+      border-color: #4b5563 !important;
+    }
+    .mood-btn.mood-dimmed:hover {
+      opacity: 0.85;
+      filter: none;
+    }
 
     .special-notes-card {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.04));
@@ -760,6 +862,10 @@
     <!-- ==================== TAB 1: DAILY ==================== -->
     <section id="tab-daily" class="tab-panel active">
       <div class="card">
+        <div class="daily-date-heading-wrap">
+          <h1 id="daily-date-heading" class="daily-date-heading"></h1>
+          <span id="daily-today-pill" class="badge badge-local hidden">Today</span>
+        </div>
         <div class="date-bar">
           <div class="date-controls">
             <button id="btn-prev-day" class="btn btn-sm" type="button">&larr; Prev</button>
@@ -774,6 +880,8 @@
           </div>
         </div>
       </div>
+
+      <div id="missing-hours-alert" class="missing-hours-alert hidden"></div>
 
       <div class="daily-layout">
         <div>
@@ -825,7 +933,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card brush-card">
           <div class="card-header">
             <div>
               <h2 class="card-title">Activity Brush (Keys 1&ndash;25)</h2>
@@ -1491,6 +1599,7 @@
       sheetUrl: '',
       draft: null,
       draftDirty: false,
+      showAllMissingDays: false,
       calView: 'side', // 'side' | 'quarter' | 'focus'
       calQuarter: Math.floor(now.getMonth() / 3),
       calFocusId: 't1',
@@ -1756,8 +1865,15 @@
 
     function renderDaily() {
       var d = state.draft || emptyEntry(state.selectedDate);
+      var parsedDate = parseDateISO(state.selectedDate);
+      $('daily-date-heading').textContent =
+        DOW_FULL[parsedDate.getDay()] + ', ' +
+        MONTHS_FULL[parsedDate.getMonth()] + ' ' +
+        parsedDate.getDate() + ', ' +
+        parsedDate.getFullYear();
+      $('daily-today-pill').classList.toggle('hidden', state.selectedDate !== TODAY_STR);
       $('daily-date').value = state.selectedDate;
-      $('daily-dow').textContent = DOW_FULL[parseDateISO(state.selectedDate).getDay()];
+      $('daily-dow').textContent = DOW_FULL[parsedDate.getDay()];
 
       var badge = $('daily-sync-badge');
       if (state.draftDirty) { badge.className = 'badge badge-unsaved'; badge.textContent = 'Unsaved'; }
@@ -1766,14 +1882,17 @@
       else { badge.className = 'badge badge-unsaved'; badge.textContent = 'Not Logged'; }
 
       $('daily-hours-count').textContent = countHours(d) + ' / 24 hrs';
+      renderMissingHoursAlert();
 
       var gridHtml = '', catCounts = {};
       for (var h = 0; h < 24; h++) {
         var k = d.hours[h];
         var cat = k ? getCat(k) : null;
         if (cat) catCounts[cat.key] = (catCounts[cat.key] || 0) + 1;
-        var style = cat ? ('background:' + cat.color + ';color:' + cat.text + ';border-color:rgba(0,0,0,0.14);') : '';
-        gridHtml += '<div class="hour-cell" data-hour="' + h + '" style="' + style + '">' +
+        var cellStyle = cat
+          ? ('background:' + cat.color + ';color:' + cat.text + ';border-color:rgba(0,0,0,0.12);')
+          : '';
+        gridHtml += '<div class="hour-cell" data-hour="' + h + '" style="' + cellStyle + '">' +
           '<div class="hour-time">' + pad2(h) + ':00</div>' +
           '<div class="hour-label">' + (cat ? (cat.key + '. ' + esc(cat.name)) : '<span class="muted">&mdash;</span>') + '</div></div>';
       }
@@ -1795,9 +1914,12 @@
       }).join('') : '<span class="muted">No hours painted yet.</span>';
 
       var mHtml = '', activeMoodObj = getMoodObj(d.mood);
+      var hasMood = !!d.mood;
       for (var mi = 0; mi < MOODS.length; mi++) {
         var m = MOODS[mi];
-        mHtml += '<button type="button" class="mood-btn ' + (d.mood === m.grade ? 'active' : '') + '" data-mood="' + m.grade + '" style="background:' + m.bg + ';color:' + m.text + ';">' + m.grade + '</button>';
+        var isSelected = d.mood === m.grade;
+        var mCls = 'mood-btn' + (isSelected ? ' active' : (hasMood ? ' mood-dimmed' : ''));
+        mHtml += '<button type="button" class="' + mCls + '" data-mood="' + m.grade + '" style="background:' + m.bg + ';color:' + m.text + ';">' + m.grade + '</button>';
       }
       $('mood-picker').innerHTML = mHtml;
       $('daily-mood-desc').textContent = activeMoodObj ? (activeMoodObj.grade + ' — ' + activeMoodObj.desc) : 'No mood selected';
@@ -1806,41 +1928,128 @@
       renderBrushPalette();
     }
 
-    function renderBrushPalette() {
-      var q = ($('brush-search').value || '').trim().toLowerCase();
-      var ind = $('active-brush-indicator');
-      if (state.activeBrush === null) {
-        ind.innerHTML = '<span class="brush-swatch" style="background:var(--surface-3);color:var(--text);">E</span><span>Active Brush: <strong>Eraser</strong></span>';
-        $('btn-eraser').classList.add('btn-primary');
-      } else {
-        var ac = getCat(state.activeBrush);
-        var mg = getMacroGroup(ac.group);
-        ind.innerHTML = '<span class="brush-swatch" style="background:' + ac.color + ';color:' + ac.text + ';">' + ac.key + '</span>' +
-          '<span class="truncate">Active: <strong>' + esc(ac.name) + '</strong> <span class="muted">(' + esc(mg.name) + ')</span></span>';
-        $('btn-eraser').classList.remove('btn-primary');
+    function renderMissingHoursAlert() {
+      var box = $('missing-hours-alert');
+      var allMap = getAllEntries();
+      var priorLoggedDates = Object.keys(allMap).filter(function (ds) {
+        if (ds >= TODAY_STR) return false;
+        var e = allMap[ds];
+        return e && (countHours(e) > 0 || !!e.mood);
+      }).sort();
+
+      if (!priorLoggedDates.length) {
+        box.classList.add('hidden');
+        return;
       }
 
-      var html = '';
-      for (var i = 0; i < state.categories.length; i++) {
-        var c = state.categories[i];
-        var mg2 = getMacroGroup(c.group);
-        if (q && c.name.toLowerCase().indexOf(q) === -1 && String(c.key) !== q && mg2.name.toLowerCase().indexOf(q) === -1) continue;
-        html += '<button type="button" class="brush-item ' + (state.activeBrush === c.key ? 'active' : '') + '" data-brush="' + c.key + '">' +
-          '<span class="brush-swatch" style="background:' + c.color + ';color:' + c.text + ';">' + c.key + '</span>' +
-          '<span class="brush-name">' + esc(c.name) + '</span></button>';
+      var yearStart = CURRENT_YEAR + '-01-01';
+      var inYearDates = priorLoggedDates.filter(function (ds) { return ds >= yearStart; });
+      var startDate;
+      if (inYearDates.length) {
+        startDate = inYearDates[0];
+      } else {
+        var sixtyAgo = addDaysISO(TODAY_STR, -60);
+        var recentDates = priorLoggedDates.filter(function (ds) { return ds >= sixtyAgo; });
+        startDate = recentDates.length ? recentDates[0] : priorLoggedDates[priorLoggedDates.length - 1];
       }
-      $('brush-grid').innerHTML = html || '<div class="muted" style="padding:8px;">No matching categories.</div>';
+
+      var yesterday = addDaysISO(TODAY_STR, -1);
+      var missing = [];
+      var totalMissingHrs = 0;
+      var cursor = startDate;
+      var safety = 0;
+      while (cursor <= yesterday && safety < 400) {
+        var entry = allMap[cursor];
+        var filled = entry ? countHours(entry) : 0;
+        if (filled < 24) {
+          var left = 24 - filled;
+          totalMissingHrs += left;
+          missing.push({ date: cursor, left: left });
+        }
+        cursor = addDaysISO(cursor, 1);
+        safety++;
+      }
+
+      if (!missing.length) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      missing.reverse(); // most recent first
+      var limit = state.showAllMissingDays ? missing.length : 6;
+      var shown = missing.slice(0, limit);
+
+      var pillsHtml = shown.map(function (item) {
+        var dt = parseDateISO(item.date);
+        var lbl = MONTHS_SHORT[dt.getMonth()] + ' ' + dt.getDate() + ' (' + item.left + 'h left)';
+        return '<button type="button" class="missing-pill mono" data-jump-date="' + item.date + '">' + esc(lbl) + '</button>';
+      }).join('');
+
+      var toggleHtml = missing.length > 6
+        ? '<button type="button" id="btn-toggle-missing-days" class="btn btn-sm">' +
+          (state.showAllMissingDays ? 'Show fewer' : ('Show all ' + missing.length + ' days')) + '</button>'
+        : '';
+
+      box.innerHTML =
+        '<div class="missing-hours-head">' +
+          '<span>&#9888; Missing Hours on Previous Days: ' + missing.length + ' day(s) incomplete (' + totalMissingHrs + ' total unlogged hours)</span>' +
+          toggleHtml +
+        '</div>' +
+        '<div class="missing-pills-wrap">' + pillsHtml + '</div>';
+      box.classList.remove('hidden');
+
+      var tBtn = $('btn-toggle-missing-days');
+      if (tBtn) {
+        tBtn.addEventListener('click', function () {
+          state.showAllMissingDays = !state.showAllMissingDays;
+          renderMissingHoursAlert();
+        });
+      }
     }
 
-    function paintHour(hourIdx) {
-      if (state.demoMode) return showToast('Switch to "My Data" mode to edit entries.', 'error');
-      state.draft.hours[hourIdx] = state.activeBrush;
+    function renderBrushPalette() {
+      var ind = $('active-brush-indicator');
+      var erBtn = $('btn-eraser');
+      if (state.activeBrush === null) {
+        erBtn.classList.add('btn-primary');
+        ind.innerHTML = '<span class="brush-swatch" style="background:var(--surface-3);color:var(--text);">E</span><span>Active Brush: <strong>Eraser</strong> (clears hours)</span>';
+      } else {
+        erBtn.classList.remove('btn-primary');
+        var ac = getCat(state.activeBrush);
+        if (ac) {
+          var mg = getMacroGroup(ac.group);
+          ind.innerHTML = '<span class="brush-swatch" style="background:' + ac.color + ';color:' + ac.text + ';">' + ac.key + '</span>' +
+            '<span class="truncate"><strong>' + esc(ac.name) + '</strong> <span class="muted">(' + esc(mg.name) + ')</span></span>';
+        }
+      }
+
+      var q = ($('brush-search').value || '').trim().toLowerCase();
+      var html = '';
+      state.categories.forEach(function (c) {
+        if (q && c.name.toLowerCase().indexOf(q) === -1 && String(c.key) !== q) return;
+        var act = state.activeBrush === c.key ? ' active' : '';
+        html += '<button type="button" class="brush-item' + act + '" data-brush="' + c.key + '" title="' + esc(c.key + '. ' + c.name) + '">' +
+          '<span class="brush-swatch" style="background:' + c.color + ';color:' + c.text + ';">' + c.key + '</span>' +
+          '<span class="brush-name">' + esc(c.name) + '</span></button>';
+      });
+      $('brush-grid').innerHTML = html || '<div class="muted" style="font-size:12px;padding:8px;">No matching activities.</div>';
+    }
+
+    function paintHour(h) {
+      if (state.demoMode) return showToast('Switch to My Data to edit.', 'error');
+      if (!state.draft) state.draft = emptyEntry(state.selectedDate);
+      if (state.draft.hours[h] === state.activeBrush) return;
+      state.draft.hours[h] = state.activeBrush;
       state.draftDirty = true;
       renderDaily();
     }
 
     function saveDraftLocally(silent) {
-      if (state.demoMode) { showToast('Cannot save while in Demo Year mode.', 'error'); return false; }
+      if (state.demoMode) {
+        showToast('Switch to My Data to save changes.', 'error');
+        return false;
+      }
+      if (!state.draft) state.draft = emptyEntry(state.selectedDate);
       state.draft.notes = $('daily-notes').value;
       state.draft.specialNotes = $('special-notes').value;
       state.draft.synced = false;
@@ -1860,224 +2069,274 @@
     }
 
     function buildTSVRow(e) {
-      var cols = [e.date, DOW_FULL[parseDateISO(e.date).getDay()]];
-      for (var h = 0; h < 24; h++) cols.push(e.hours[h] ? String(e.hours[h]) : '');
-      cols.push(e.mood || '', (e.notes || '').replace(/[\t\r\n]+/g, ' '), (e.specialNotes || '').replace(/[\t\r\n]+/g, ' '));
-      return cols.join('\t');
+      var row = [e.date, DOW_FULL[parseDateISO(e.date).getDay()]];
+      for (var h = 0; h < 24; h++) row.push(e.hours && e.hours[h] ? String(e.hours[h]) : '');
+      row.push(
+        e.mood || '',
+        String(e.notes || '').replace(/[\t\r\n]+/g, ' '),
+        String(e.specialNotes || '').replace(/[\t\r\n]+/g, ' ')
+      );
+      return row.join('\t');
     }
 
-    function copyTextFallback(text, msg) {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); showToast(msg || 'Copied!', 'success'); }
-      catch (e) { showToast('Copy failed.', 'error'); }
-      document.body.removeChild(ta);
+    function copyTextFallback(text, okMsg) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(okMsg || 'Copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Could not copy automatically.', 'error');
+      }
     }
 
     /* ============================================================
-       6. TAB 2: MOOD TRACKER (EQUAL-WIDTH COLS, SEPARATED ME & LEGEND)
+       6. TAB 2: MOOD TRACKER (EQUAL-WIDTH COLUMNS & SEPARATED ME)
     ============================================================ */
     function renderMoodTracker() {
       var year = state.selectedYear;
       $('mood-year-title').textContent = year + ' Mood Tracker';
       var map = getEntriesForYear(year);
-      var qBg = ['#e8d5f5','#e8d5f5','#e8d5f5','#d5f0e0','#d5f0e0','#d5f0e0','#fde4c8','#fde4c8','#fde4c8','#d0e2f8','#d0e2f8','#d0e2f8'];
 
-      var colgroup = '<colgroup><col style="width:44px;">';
-      for (var ci = 0; ci < 12; ci++) colgroup += '<col style="width:calc((100% - 44px) / 12);">';
-      colgroup += '</colgroup>';
+      var colGroup = '<colgroup><col style="width:44px;"/>';
+      for (var ci = 0; ci < 12; ci++) colGroup += '<col style="width:calc((100% - 44px) / 12);"/>';
+      colGroup += '</colgroup>';
 
-      var thead = '<thead><tr><th style="background:var(--surface-3);color:var(--text);">Day</th>';
-      for (var m = 0; m < 12; m++) thead += '<th style="background:' + qBg[m] + ';">' + MONTHS_SHORT[m] + '</th>';
+      var qColors = ['#e9d5ff', '#bae6fd', '#fde68a', '#bfdbfe'];
+      var thead = '<thead><tr><th style="background:#e9d5ff;"></th>';
+      for (var m = 0; m < 12; m++) {
+        thead += '<th style="background:' + qColors[Math.floor(m / 3)] + ';">' + MONTHS_SHORT[m] + '</th>';
+      }
       thead += '</tr></thead>';
 
-      var counts = { 'A+': 0, 'A': 0, 'B': 0, 'C': 0, 'D': 0, 'F': 0 }, totalMoods = 0;
-      var monthSums = [0,0,0,0,0,0,0,0,0,0,0,0], monthCnts = [0,0,0,0,0,0,0,0,0,0,0,0];
+      var counts = { 'A+': 0, 'A': 0, 'B': 0, 'C': 0, 'D': 0, 'F': 0 };
+      var totalLogged = 0;
+      var monthSums = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      var monthCnts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
       var tbody = '<tbody>';
-      for (var day = 1; day <= 31; day++) {
-        tbody += '<tr><th style="background:var(--surface-2);color:var(--text);">' + day + '</th>';
+      for (var d = 1; d <= 31; d++) {
+        tbody += '<tr><th style="background:#e9d5ff;color:#111827;">' + d + '</th>';
         for (var m2 = 0; m2 < 12; m2++) {
-          if (day > daysInMonth(year, m2)) {
+          if (d > daysInMonth(year, m2)) {
             tbody += '<td class="mood-invalid"></td>';
+            continue;
+          }
+          var ds = year + '-' + pad2(m2 + 1) + '-' + pad2(d);
+          var entry = map[ds];
+          var mo = entry ? getMoodObj(entry.mood) : null;
+          if (mo) {
+            counts[mo.grade]++;
+            totalLogged++;
+            monthSums[m2] += mo.score;
+            monthCnts[m2]++;
+            tbody += '<td class="mood-cell" data-jump-date="' + ds + '" style="background:' + mo.bg + ';color:' + mo.text + ';">' + mo.grade + '</td>';
           } else {
-            var ds = year + '-' + pad2(m2 + 1) + '-' + pad2(day);
-            var e = map[ds], mo = e ? getMoodObj(e.mood) : null;
-            if (mo) {
-              counts[mo.grade]++; totalMoods++; monthSums[m2] += mo.score; monthCnts[m2]++;
-              tbody += '<td class="mood-cell" data-jump-date="' + ds + '" style="background:' + mo.bg + ';color:' + mo.text + ';">' + mo.grade + '</td>';
-            } else {
-              tbody += '<td class="mood-cell mood-empty" data-jump-date="' + ds + '">0</td>';
-            }
+            tbody += '<td class="mood-cell mood-empty" data-jump-date="' + ds + '">0</td>';
           }
         }
         tbody += '</tr>';
       }
       tbody += '</tbody>';
-      $('mood-grid-table').innerHTML = colgroup + thead + tbody;
+      $('mood-grid-table').innerHTML = colGroup + thead + tbody;
 
-      var meBody = '<tbody><tr><th style="background:var(--surface-3);color:var(--text);">ME</th>';
+      var meRow = '<tbody><tr><th style="background:#e9d5ff;color:#111827;">ME</th>';
       for (var m3 = 0; m3 < 12; m3++) {
         if (monthCnts[m3] > 0) {
           var avg = monthSums[m3] / monthCnts[m3];
           var g13 = scoreToGrade13(avg);
-          meBody += '<td class="mood-me-cell" data-me-month="' + m3 + '" data-me-avg="' + avg.toFixed(2) + '" data-me-cnt="' + monthCnts[m3] + '" style="background:' + g13.bg + ';color:' + g13.text + ';">' +
+          meRow += '<td class="mood-me-cell" data-me-month="' + m3 + '" data-me-avg="' + avg.toFixed(2) + '" data-me-cnt="' + monthCnts[m3] + '" style="background:' + g13.bg + ';color:' + g13.text + ';">' +
             '<div class="mood-me-grade">' + g13.grade + '</div>' +
             '<div class="mood-me-num mono">' + avg.toFixed(2) + '</div></td>';
         } else {
-          meBody += '<td class="mood-empty">&mdash;</td>';
+          meRow += '<td class="mood-empty">&mdash;</td>';
         }
       }
-      meBody += '</tr></tbody>';
-      $('mood-me-table').innerHTML = colgroup + meBody;
+      meRow += '</tr></tbody>';
+      $('mood-me-table').innerHTML = colGroup + meRow;
 
       var scaleDefs = [
-        { g: 'A+', r: '&ge; 4.50',  bg: '#006b3c', tx: '#ffffff' },
-        { g: 'A',  r: '4.00–4.49',  bg: '#00b050', tx: '#ffffff' },
-        { g: 'A-', r: '3.67–3.99',  bg: '#38b84e', tx: '#ffffff' },
-        { g: 'B+', r: '3.33–3.66',  bg: '#6ac450', tx: '#111827' },
-        { g: 'B',  r: '3.00–3.32',  bg: '#92d050', tx: '#111827' },
-        { g: 'B-', r: '2.67–2.99',  bg: '#b9dc38', tx: '#111827' },
-        { g: 'C+', r: '2.33–2.66',  bg: '#e3ec1c', tx: '#111827' },
-        { g: 'C',  r: '2.00–2.32',  bg: '#ffff00', tx: '#111827' },
-        { g: 'C-', r: '1.67–1.99',  bg: '#ffe000', tx: '#111827' },
-        { g: 'D+', r: '1.33–1.66',  bg: '#ffc000', tx: '#111827' },
-        { g: 'D',  r: '1.00–1.32',  bg: '#f09000', tx: '#111827' },
-        { g: 'D-', r: '0.67–0.99',  bg: '#d9480f', tx: '#ffffff' },
-        { g: 'F',  r: '&lt; 0.67',  bg: '#c00000', tx: '#ffffff' }
+        { g: 'A+', r: '4.50–5.00', s: 4.75 }, { g: 'A',  r: '4.00–4.49', s: 4.20 }, { g: 'A-', r: '3.67–3.99', s: 3.80 },
+        { g: 'B+', r: '3.33–3.66', s: 3.50 }, { g: 'B',  r: '3.00–3.32', s: 3.15 }, { g: 'B-', r: '2.67–2.99', s: 2.80 },
+        { g: 'C+', r: '2.33–2.66', s: 2.50 }, { g: 'C',  r: '2.00–2.32', s: 2.15 }, { g: 'C-', r: '1.67–1.99', s: 1.80 },
+        { g: 'D+', r: '1.33–1.66', s: 1.50 }, { g: 'D',  r: '1.00–1.32', s: 1.15 }, { g: 'D-', r: '0.67–0.99', s: 0.80 },
+        { g: 'F',  r: '0.00–0.66', s: 0.20 }
       ];
       $('mood-me-legend').innerHTML =
-        '<div><strong>ME (Monthly Numerical Average Mood)</strong> &mdash; Points: <span class="mono">A+ = 5, A = 4, B = 3, C = 2, D = 1, F = 0</span> (unlogged days excluded).</div>' +
-        '<div class="mood-me-scale">' + scaleDefs.map(function (s) {
-          return '<span class="mood-me-chip" style="background:' + s.bg + ';color:' + s.tx + ';">' + s.g + ' ' + s.r + '</span>';
+        '<div><strong>ME (Monthly Estimate) Numerical Average:</strong> Average of logged mood days in each month (unlogged &amp; invalid dates ignored). Point scale: <span class="mono">A+=5, A=4, B=3, C=2, D=1, F=0</span>.</div>' +
+        '<div class="mood-me-scale">' + scaleDefs.map(function (sd) {
+          var st = scoreToGrade13(sd.s);
+          return '<span class="mood-me-chip" style="background:' + st.bg + ';color:' + st.text + ';">' + sd.g + ' ' + sd.r + '</span>';
         }).join('') + '</div>';
 
-      var maxC = 1;
-      MOODS.forEach(function (m) { if (counts[m.grade] > maxC) maxC = counts[m.grade]; });
-      var sHtml = '<thead><tr><th class="col-grade">Mood</th><th class="col-days">Days</th><th class="col-bar">Distribution</th><th class="col-pct">%</th></tr></thead><tbody>';
-      MOODS.forEach(function (m) {
-        var c = counts[m.grade];
-        var pct = totalMoods ? ((c / totalMoods) * 100).toFixed(2) : '0.00';
-        var w = totalMoods ? ((c / maxC) * 100).toFixed(1) : '0';
-        sHtml += '<tr>' +
-          '<td class="col-grade" style="background:' + m.bg + ';color:' + m.text + ';font-weight:800;">' + m.grade + '</td>' +
+      var maxCnt = 1;
+      MOODS.forEach(function (mo) { if (counts[mo.grade] > maxCnt) maxCnt = counts[mo.grade]; });
+      var sumHtml = '<thead><tr><th class="col-grade">Mood</th><th class="col-days">Days</th><th class="col-bar">Distribution</th><th class="col-pct">%</th></tr></thead><tbody>';
+      MOODS.forEach(function (mo) {
+        var c = counts[mo.grade];
+        var pct = totalLogged ? (c / totalLogged) * 100 : 0;
+        var barW = totalLogged ? (c / maxCnt) * 100 : 0;
+        sumHtml += '<tr>' +
+          '<td class="col-grade" style="background:' + mo.bg + ';color:' + mo.text + ';font-weight:800;">' + mo.grade + '</td>' +
           '<td class="col-days mono" style="font-weight:700;">' + pad3(c) + '</td>' +
-          '<td class="col-bar"><div class="orange-bar-wrap"><div class="orange-bar" style="width:' + w + '%;"></div></div></td>' +
-          '<td class="col-pct mono">' + pct + '%</td></tr>';
+          '<td class="col-bar"><div class="orange-bar-wrap"><div class="orange-bar" style="width:' + barW.toFixed(1) + '%;"></div></div></td>' +
+          '<td class="col-pct mono" style="font-weight:700;">' + pct.toFixed(2) + '%</td></tr>';
       });
-      sHtml += '</tbody>';
-      $('mood-summary-table').innerHTML = sHtml;
+      sumHtml += '</tbody>';
+      $('mood-summary-table').innerHTML = sumHtml;
 
-      var lHtml = '<thead><tr><th class="col-grade">Key</th><th style="text-align:left;">Mood Legend</th></tr></thead><tbody>';
-      MOODS.forEach(function (m) {
-        lHtml += '<tr><td class="col-grade" style="background:' + m.bg + ';color:' + m.text + ';font-weight:800;">' + m.grade + '</td><td>' + esc(m.desc) + '</td></tr>';
+      var legHtml = '<thead><tr><th colspan="2" style="background:#e9d5ff;color:#111827;text-align:left;">Legend:</th></tr></thead><tbody>';
+      MOODS.forEach(function (mo) {
+        legHtml += '<tr><td class="col-grade" style="background:' + mo.bg + ';color:' + mo.text + ';font-weight:800;">' + mo.grade + '</td><td>' + esc(mo.desc) + '</td></tr>';
       });
-      lHtml += '</tbody>';
-      $('mood-legend-table').innerHTML = lHtml;
+      $('mood-legend-table').innerHTML = legHtml + '</tbody>';
     }
 
     /* ============================================================
-       7. TAB 3: CALENDARS (ENHANCEMENT 3: PER-QUARTER VIEW RETURNED)
+       7. TAB 3: CALENDARS (SIDE-BY-SIDE, PER QUARTER, FOCUSED 3x4)
     ============================================================ */
-    function computeTrackerStatsRange(tracker, year, map, startM, endM) {
-      var hits = {}, hitDays = 0, loggedDays = 0, totalHrs = 0, curStreak = 0, bestStreak = 0;
-      for (var m = startM; m <= endM; m++) {
+    function calcTrackerStats(tracker, year, map, monthList) {
+      var hitDays = 0, loggedDays = 0, totalHrs = 0, curStreak = 0, bestStreak = 0;
+      var keySet = {};
+      tracker.keys.forEach(function (k) { keySet[Number(k)] = true; });
+
+      monthList.forEach(function (m) {
         var dim = daysInMonth(year, m);
         for (var d = 1; d <= dim; d++) {
           var ds = year + '-' + pad2(m + 1) + '-' + pad2(d);
           var e = map[ds];
-          if (e && countHours(e) > 0) loggedDays++;
+          if (e && (countHours(e) > 0 || e.mood)) loggedDays++;
           var hrs = 0;
           if (e && e.hours) {
-            for (var h = 0; h < 24; h++) if (e.hours[h] && tracker.keys.indexOf(Number(e.hours[h])) !== -1) hrs++;
+            for (var h = 0; h < 24; h++) {
+              if (e.hours[h] && keySet[Number(e.hours[h])]) hrs++;
+            }
           }
           if (hrs > 0) {
-            hits[ds] = hrs; hitDays++; totalHrs += hrs; curStreak++;
+            hitDays++;
+            totalHrs += hrs;
+            curStreak++;
             if (curStreak > bestStreak) bestStreak = curStreak;
-          } else { curStreak = 0; }
+          } else {
+            curStreak = 0;
+          }
         }
-      }
-      return { hits: hits, hitDays: hitDays, pct: loggedDays ? ((hitDays / loggedDays) * 100).toFixed(0) : '0', totalHrs: totalHrs, bestStreak: bestStreak };
+      });
+
+      var pct = loggedDays ? ((hitDays / loggedDays) * 100).toFixed(0) : '0';
+      return { hitDays: hitDays, loggedDays: loggedDays, pct: pct, totalHrs: totalHrs, streak: bestStreak, keySet: keySet };
     }
 
-    function buildMonthCellsHTML(year, m, tracker, hits) {
-      var firstDow = new Date(year, m, 1).getDay(), dim = daysInMonth(year, m);
-      var html = '<div class="cal-days-grid">';
+    function buildCalMonthGrid(year, m, tracker, map, keySet) {
+      var dim = daysInMonth(year, m);
+      var firstDow = new Date(year, m, 1).getDay();
+      var html = '<div class="cal-month-banner">' + MONTHS_FULL[m] + '</div><div class="cal-days-grid">';
       for (var b = 0; b < firstDow; b++) html += '<div class="cal-day blank">&nbsp;</div>';
+      var monthHits = 0;
       for (var d = 1; d <= dim; d++) {
         var ds = year + '-' + pad2(m + 1) + '-' + pad2(d);
-        var h = hits[ds] || 0;
-        if (h > 0) html += '<div class="cal-day hit" data-jump-date="' + ds + '" data-cal-tip="' + esc(tracker.title + ' • ' + ds + ': ' + h + 'h') + '" style="background:' + tracker.color + ';">' + d + '</div>';
-        else html += '<div class="cal-day" data-jump-date="' + ds + '" data-cal-tip="' + esc(ds + ': 0h') + '">' + d + '</div>';
+        var e = map[ds];
+        var hrs = 0;
+        if (e && e.hours) {
+          for (var h = 0; h < 24; h++) if (e.hours[h] && keySet[Number(e.hours[h])]) hrs++;
+        }
+        var hit = hrs > 0;
+        if (hit) monthHits++;
+        var tip = '<strong>' + ds + '</strong><br/>' + esc(tracker.title) + ': ' + (hit ? (hrs + ' hr(s)') : 'No');
+        if (e && e.mood) tip += '<br/>Mood: ' + e.mood;
+        html += '<div class="cal-day' + (hit ? ' hit' : '') + '" data-jump-date="' + ds + '" data-cal-tip="' + esc(tip) + '"' +
+          (hit ? (' style="background:' + tracker.color + ';color:' + contrastText(tracker.color) + ';"') : '') + '>' + d + '</div>';
       }
-      var rem = (firstDow + dim) % 7;
-      if (rem !== 0) for (var a = 0; a < 7 - rem; a++) html += '<div class="cal-day blank">&nbsp;</div>';
-      return html + '</div>';
+      var trailing = (7 - ((firstDow + dim) % 7)) % 7;
+      for (var t = 0; t < trailing; t++) html += '<div class="cal-day blank">&nbsp;</div>';
+      html += '</div>';
+      return { html: html, hits: monthHits, dim: dim };
     }
 
     function renderCalendars() {
-      var year = state.selectedYear, map = getEntriesForYear(year);
-      var focusSel = $('cal-focus-select');
-      focusSel.innerHTML = state.trackers.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + '</option>'; }).join('');
-      if (!state.trackers.some(function (t) { return t.id === state.calFocusId; }) && state.trackers.length) state.calFocusId = state.trackers[0].id;
-      focusSel.value = state.calFocusId;
-
+      var year = state.selectedYear;
+      var map = getEntriesForYear(year);
       $('btn-cal-side').classList.toggle('active', state.calView === 'side');
       $('btn-cal-quarter').classList.toggle('active', state.calView === 'quarter');
       $('btn-cal-focus').classList.toggle('active', state.calView === 'focus');
-      focusSel.classList.toggle('hidden', state.calView !== 'focus');
       $('cal-quarter-bar').classList.toggle('hidden', state.calView !== 'quarter');
+      $('cal-focus-select').classList.toggle('hidden', state.calView !== 'focus');
 
-      document.querySelectorAll('#cal-quarter-pills button').forEach(function (b) {
+      document.querySelectorAll('#cal-quarter-pills [data-cal-q]').forEach(function (b) {
         b.classList.toggle('active', Number(b.getAttribute('data-cal-q')) === state.calQuarter);
       });
 
+      var fSel = $('cal-focus-select');
+      fSel.innerHTML = state.trackers.map(function (t) {
+        return '<option value="' + esc(t.id) + '">' + esc(t.title) + '</option>';
+      }).join('');
+      if (!state.trackers.some(function (t) { return t.id === state.calFocusId; }) && state.trackers.length) {
+        state.calFocusId = state.trackers[0].id;
+      }
+      fSel.value = state.calFocusId;
+
       var cont = $('calendars-container');
+      if (!state.trackers.length) {
+        cont.innerHTML = '<div class="muted" style="padding:18px;text-align:center;">No habit trackers configured. Click <strong>Customize Trackers</strong> to add one.</div>';
+        return;
+      }
+
       if (state.calView === 'side' || state.calView === 'quarter') {
-        var startM = state.calView === 'quarter' ? state.calQuarter * 3 : 0;
-        var endM = state.calView === 'quarter' ? startM + 2 : 11;
-        var html = '<div class="cal-columns">';
-        state.trackers.forEach(function (t) {
-          var st = computeTrackerStatsRange(t, year, map, startM, endM);
-          html += '<div class="cal-col">' +
+        var months = state.calView === 'quarter'
+          ? [state.calQuarter * 3, state.calQuarter * 3 + 1, state.calQuarter * 3 + 2]
+          : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        var colsHtml = '<div class="cal-columns" style="grid-template-columns:repeat(' + state.trackers.length + ', minmax(220px, 1fr));">';
+        state.trackers.forEach(function (tr) {
+          var st = calcTrackerStats(tr, year, map, months);
+          var keyLabels = tr.keys.map(function (k) { var c = getCat(k); return c ? (k + ':' + c.name) : String(k); }).join(', ');
+          colsHtml += '<div class="cal-col">' +
             '<div class="cal-col-head">' +
-            '<div style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;">' +
-            '<span style="width:12px;height:12px;border-radius:3px;background:' + t.color + ';flex-shrink:0;"></span>' +
-            '<span class="truncate">' + esc(t.title) + '</span></div>' +
-            '<div class="cal-stats">' +
-            '<div class="cal-stat-box"><div class="cal-stat-val">' + st.hitDays + '</div>Days</div>' +
-            '<div class="cal-stat-box"><div class="cal-stat-val">' + st.pct + '%</div>Hit</div>' +
-            '<div class="cal-stat-box"><div class="cal-stat-val">' + st.totalHrs + 'h</div>Total</div>' +
-            '<div class="cal-stat-box"><div class="cal-stat-val">' + st.bestStreak + 'd</div>Streak</div>' +
-            '</div></div>' +
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<span style="width:11px;height:11px;border-radius:3px;background:' + tr.color + ';flex-shrink:0;"></span>' +
+                '<strong class="truncate" style="font-size:13px;" title="' + esc(tr.title + ' (' + keyLabels + ')') + '">' + esc(tr.title) + '</strong>' +
+              '</div>' +
+              '<div class="cal-stats">' +
+                '<div class="cal-stat-box"><div class="cal-stat-val">' + st.hitDays + '</div><div class="muted">Days</div></div>' +
+                '<div class="cal-stat-box"><div class="cal-stat-val">' + st.pct + '%</div><div class="muted">Rate</div></div>' +
+                '<div class="cal-stat-box"><div class="cal-stat-val">' + st.totalHrs + 'h</div><div class="muted">Hours</div></div>' +
+                '<div class="cal-stat-box"><div class="cal-stat-val">' + st.streak + 'd</div><div class="muted">Streak</div></div>' +
+              '</div>' +
+            '</div>' +
             '<div class="cal-dow-bar"><span>Su</span><span>M</span><span>Tu</span><span>W</span><span>Th</span><span>F</span><span>Sa</span></div>';
-          for (var m = startM; m <= endM; m++) {
-            html += '<div class="cal-month-banner">' + MONTHS_FULL[m] + '</div>' + buildMonthCellsHTML(year, m, t, st.hits);
-          }
-          html += '</div>';
+          months.forEach(function (m) {
+            colsHtml += buildCalMonthGrid(year, m, tr, map, st.keySet).html;
+          });
+          colsHtml += '</div>';
         });
-        cont.innerHTML = html + '</div>';
+        cont.innerHTML = colsHtml + '</div>';
       } else {
-        var tr = state.trackers.filter(function (x) { return x.id === state.calFocusId; })[0] || state.trackers[0];
-        if (!tr) { cont.innerHTML = '<div class="muted">No trackers configured.</div>'; return; }
-        var st2 = computeTrackerStatsRange(tr, year, map, 0, 11);
-        var fHtml = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">' +
-          '<span class="badge badge-local">Days Hit: ' + st2.hitDays + '</span>' +
-          '<span class="badge badge-local">Hit Rate: ' + st2.pct + '%</span>' +
-          '<span class="badge badge-local">Total Hours: ' + st2.totalHrs + 'h</span>' +
-          '<span class="badge badge-local">Longest Streak: ' + st2.bestStreak + ' days</span></div><div class="cal-focused-grid">';
-        for (var m2 = 0; m2 < 12; m2++) {
-          var mst = computeTrackerStatsRange(tr, year, map, m2, m2);
-          fHtml += '<div class="cal-col">' +
-            '<div class="cal-month-banner">' + MONTHS_FULL[m2] + ' (' + mst.hitDays + 'd • ' + mst.pct + '%)</div>' +
+        var trFocus = state.trackers.filter(function (t) { return t.id === state.calFocusId; })[0] || state.trackers[0];
+        var allMonths = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        var stF = calcTrackerStats(trFocus, year, map, allMonths);
+        var headerBar = '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:14px;">' +
+          '<div style="display:flex;align-items:center;gap:8px;"><span style="width:14px;height:14px;border-radius:4px;background:' + trFocus.color + ';"></span><strong style="font-size:15px;">' + esc(trFocus.title) + ' (' + year + ')</strong></div>' +
+          '<div style="display:flex;gap:14px;font-size:12px;font-weight:700;" class="mono">' +
+            '<span>Days Hit: ' + stF.hitDays + '</span><span>Rate: ' + stF.pct + '%</span><span>Hours: ' + stF.totalHrs + 'h</span><span>Best Streak: ' + stF.streak + 'd</span>' +
+          '</div></div>';
+        var grid = '<div class="cal-focused-grid">';
+        allMonths.forEach(function (m) {
+          var mb = buildCalMonthGrid(year, m, trFocus, map, stF.keySet);
+          var mpct = Math.round((mb.hits / mb.dim) * 100);
+          grid += '<div class="cal-col">' +
             '<div class="cal-dow-bar"><span>Su</span><span>M</span><span>Tu</span><span>W</span><span>Th</span><span>F</span><span>Sa</span></div>' +
-            buildMonthCellsHTML(year, m2, tr, st2.hits) + '</div>';
-        }
-        cont.innerHTML = fHtml + '</div>';
+            mb.html +
+            '<div style="padding:6px 8px;background:var(--surface-2);border-top:1px solid var(--border);">' +
+              '<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;margin-bottom:3px;" class="mono"><span>' + mb.hits + '/' + mb.dim + ' days</span><span>' + mpct + '%</span></div>' +
+              '<div class="prog-track" style="height:5px;"><div style="height:100%;width:' + mpct + '%;background:' + trFocus.color + ';border-radius:999px;"></div></div>' +
+            '</div></div>';
+        });
+        cont.innerHTML = headerBar + grid + '</div>';
       }
     }
 
