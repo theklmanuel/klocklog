@@ -539,6 +539,30 @@
     .mood-invalid { background: #0f172a !important; color: #0f172a; cursor: default; }
     .mood-empty { background: #ffffff; color: #94a3b8; font-weight: 600; }
     html[data-theme="dark"] .mood-empty { background: #1e2430; color: #64748b; }
+    .mood-yearend-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .mood-yearend-grade {
+      min-width: 58px;
+      height: 52px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
 
     .summary-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
     .summary-table th, .summary-table td { border: 1px solid var(--border); padding: 5px 6px; }
@@ -974,6 +998,7 @@
             </div>
           </div>
           <div>
+            <div id="mood-yearend-card" class="mood-yearend-card"></div>
             <table id="mood-summary-table" class="summary-table" style="margin-bottom:14px;"></table>
             <table id="mood-legend-table" class="summary-table"></table>
           </div>
@@ -2117,6 +2142,7 @@
 
       var counts = { 'A+': 0, 'A': 0, 'B': 0, 'C': 0, 'D': 0, 'F': 0 };
       var totalLogged = 0;
+      var totalScoreSum = 0;
       var monthSums = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
       var monthCnts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
@@ -2134,6 +2160,7 @@
           if (mo) {
             counts[mo.grade]++;
             totalLogged++;
+            totalScoreSum += mo.score;
             monthSums[m2] += mo.score;
             monthCnts[m2]++;
             tbody += '<td class="mood-cell" data-jump-date="' + ds + '" style="background:' + mo.bg + ';color:' + mo.text + ';">' + mo.grade + '</td>';
@@ -2161,19 +2188,43 @@
       meRow += '</tr></tbody>';
       $('mood-me-table').innerHTML = colGroup + meRow;
 
-      var scaleDefs = [
-        { g: 'A+', r: '4.50–5.00', s: 4.75 }, { g: 'A',  r: '4.00–4.49', s: 4.20 }, { g: 'A-', r: '3.67–3.99', s: 3.80 },
-        { g: 'B+', r: '3.33–3.66', s: 3.50 }, { g: 'B',  r: '3.00–3.32', s: 3.15 }, { g: 'B-', r: '2.67–2.99', s: 2.80 },
-        { g: 'C+', r: '2.33–2.66', s: 2.50 }, { g: 'C',  r: '2.00–2.32', s: 2.15 }, { g: 'C-', r: '1.67–1.99', s: 1.80 },
-        { g: 'D+', r: '1.33–1.66', s: 1.50 }, { g: 'D',  r: '1.00–1.32', s: 1.15 }, { g: 'D-', r: '0.67–0.99', s: 0.80 },
-        { g: 'F',  r: '0.00–0.66', s: 0.20 }
+      var meScale = [
+        { g: 'A+', r: '4.50–5.00', s: 4.75 }, { g: 'A',  r: '4.00–4.49', s: 4.25 },
+        { g: 'A-', r: '3.67–3.99', s: 3.80 }, { g: 'B+', r: '3.33–3.66', s: 3.50 },
+        { g: 'B',  r: '3.00–3.32', s: 3.15 }, { g: 'B-', r: '2.67–2.99', s: 2.80 },
+        { g: 'C+', r: '2.33–2.66', s: 2.50 }, { g: 'C',  r: '2.00–2.32', s: 2.15 },
+        { g: 'C-', r: '1.67–1.99', s: 1.80 }, { g: 'D+', r: '1.33–1.66', s: 1.50 },
+        { g: 'D',  r: '1.00–1.32', s: 1.15 }, { g: 'D-', r: '0.67–0.99', s: 0.80 },
+        { g: 'F',  r: '<0.67',     s: 0.25 }
       ];
       $('mood-me-legend').innerHTML =
-        '<div><strong>ME (Monthly Estimate) Numerical Average:</strong> Average of logged mood days in each month (unlogged &amp; invalid dates ignored). Point scale: <span class="mono">A+=5, A=4, B=3, C=2, D=1, F=0</span>.</div>' +
-        '<div class="mood-me-scale">' + scaleDefs.map(function (sd) {
-          var st = scoreToGrade13(sd.s);
-          return '<span class="mood-me-chip" style="background:' + st.bg + ';color:' + st.text + ';">' + sd.g + ' ' + sd.r + '</span>';
+        '<div><strong>ME (Monthly Estimate) Numerical Average Legend:</strong> Average of logged mood days per month (<span class="mono">A+=5, A=4, B=3, C=2, D=1, F=0</span>; excludes unlogged <span class="mono">0</span> &amp; invalid dates).</div>' +
+        '<div class="mood-me-scale">' + meScale.map(function (item) {
+          var st = scoreToGrade13(item.s);
+          return '<span class="mood-me-chip" style="background:' + st.bg + ';color:' + st.text + ';">' + item.g + ' ' + item.r + '</span>';
         }).join('') + '</div>';
+
+      var yeEl = $('mood-yearend-card');
+      if (totalLogged > 0) {
+        var yearAvg = totalScoreSum / totalLogged;
+        var yg = scoreToGrade13(yearAvg);
+        var posDays = counts['A+'] + counts['A'] + counts['B'];
+        var posPct = ((posDays / totalLogged) * 100).toFixed(1);
+        yeEl.innerHTML =
+          '<div style="min-width:0;">' +
+            '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-3);">' + year + ' Year-End Average Mood</div>' +
+            '<div class="mono" style="font-size:18px;font-weight:900;margin-top:2px;">' + yearAvg.toFixed(2) + ' <span class="muted" style="font-size:12px;font-weight:700;">/ 5.00</span></div>' +
+            '<div class="muted" style="font-size:11px;margin-top:2px;">' + totalLogged + ' logged days &bull; ' + posPct + '% positive (A+/A/B)</div>' +
+          '</div>' +
+          '<div class="mood-yearend-grade" style="background:' + yg.bg + ';color:' + yg.text + ';">' + yg.grade + '</div>';
+      } else {
+        yeEl.innerHTML =
+          '<div style="min-width:0;">' +
+            '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-3);">' + year + ' Year-End Average Mood</div>' +
+            '<div class="muted" style="font-size:12px;margin-top:3px;">No mood days logged for ' + year + ' yet.</div>' +
+          '</div>' +
+          '<div class="mood-yearend-grade mood-empty">&mdash;</div>';
+      }
 
       var maxCnt = 1;
       MOODS.forEach(function (mo) { if (counts[mo.grade] > maxCnt) maxCnt = counts[mo.grade]; });
